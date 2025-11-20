@@ -43,4 +43,75 @@ export class TodoController {
         }
     }
 
+    async updateTodo(req: Request, res: Response) {
+        try {
+            const { id } = req.params;
+            const { title, description, completed } = req.body;
+
+            const todoExists = await prisma.todo.findUnique({
+                where: { id: Number(id) }
+            })
+
+            if (!todoExists) {
+                return res.status(404).json({ message: "Tarefa não encontrada" });
+            }
+
+            const updateTodo = await prisma.todo.update({
+                where: { id: Number(id) },
+                data: {
+                    title,
+                    description,
+                    completed
+                }
+            })
+
+            return res.status(200).json(updateTodo);
+
+
+        } catch (error) {
+            console.error("Error ao atualizar a tarefa", error);
+            return res.status(500).json({ message: "Error ao atualizar a tarefa" });
+        }
+    }
+
+    async deleteTodo(req: Request, res: Response) {
+        try {
+            const { id } = req.params;
+
+            const todoExists = await prisma.todo.findUnique({
+                where: { id: Number(id) }
+            })
+
+            if (!todoExists) {
+                return res.status(404).json({ message: "Tarefa não encontrada" });
+            }
+
+            await prisma.todo.delete({
+                where: { id: Number(id) }
+            })
+
+            return res.status(204).send();
+        } catch (error) {
+            console.error("Error ao deletar a tarefa", error);
+            return res.status(500).json({ message: "Error ao deletar a tarefa" });
+        }
+    }
+
+    async getTodoById(req: Request, res: Response) {
+        try {
+            const { id } = req.params;
+
+            const todo = await prisma.todo.findUnique({
+                where: { id: Number(id) }
+            })
+            if (!todo) {
+                return res.status(404).json({ message: "Tarefa não encontrada" });
+            }
+
+            return res.status(200).json(todo);
+        } catch (error) {
+            console.error("Error ao buscar a tarefa", error);
+            return res.status(500).json({ message: "Error ao buscar a tarefa" });
+        }
+    }
 }
